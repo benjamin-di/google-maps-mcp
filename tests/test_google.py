@@ -63,6 +63,48 @@ async def test_classification(google, transport, clients, exc, code):
     assert clients[0].closed == 1  # a failed client is dropped
 
 
+async def test_http_400_discards_cookies_and_recovers_on_retry(google, transport, clients, settings, state):
+    assert settings.cookie_file.exists()
+    original = transport.responder
+    calls = 0
+
+    def flaky(path):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return _status_error(400)
+        return original(path)
+
+    transport.responder = flaky
+    before = state.remaining()
+    result = await google.route(["A", "B"], "walk")
+    assert result.status == "OK"
+    assert calls == 2
+    assert len(clients) == 2 and clients[0].closed == 1
+    assert not settings.cookie_file.exists()  # stale cookie file was removed before retry
+    assert state.remaining() == before - 2 - WARMUP_REQUESTS
+
+
+async def test_http_400_stops_after_one_retry(google, transport, clients, settings):
+    transport.responder = lambda path: _status_error(400)
+    with pytest.raises(MapsError) as err:
+        await google.route(["A", "B"], "walk")
+    assert err.value.code == "schema_changed"
+    assert len(clients) == 2
+    assert clients[0].closed == 1 and clients[1].closed == 1
+    assert not settings.cookie_file.exists()
+
+
+async def test_http_400_skips_retry_when_budget_too_low(google, transport, clients, settings, state):
+    state.take(state.remaining() - 1)  # enough for initial call, not enough for warmup + retry
+    transport.responder = lambda path: _status_error(400)
+    with pytest.raises(MapsError) as err:
+        await google.route(["A", "B"], "walk")
+    assert err.value.code == "schema_changed"
+    assert len(clients) == 1 and clients[0].closed == 1
+    assert not settings.cookie_file.exists()
+
+
 async def test_block_opens_the_breaker(google, transport, state):
     transport.responder = lambda path: RateLimitError("sorry")
     with pytest.raises(MapsError):

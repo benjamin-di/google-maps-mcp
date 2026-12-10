@@ -2,6 +2,17 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.7.2] - 2026-12-11
+
+### Fixed
+
+- Discard cached Google consent cookies and retry once with a fresh session when Google rejects a request with HTTP 400 (e.g., intermittent invalid `NID` cookies), avoiding 6-hour `schema_changed` outages.
+
+### Upgrade
+
+- Action required: none.
+- Rollback: compatible with 0.7.1.
+
 ## [0.7.1] - 2026-11-26
 
 ### Fixed

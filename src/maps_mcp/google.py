@@ -57,6 +57,14 @@ async def _refuse_other_hosts(request: httpx.Request) -> None:
         raise HostNotAllowedError("request to another host refused")
 
 
+def _is_bad_request(exc: Exception) -> bool:
+    return (
+        isinstance(exc, NetworkError)
+        and isinstance(exc.original_error, httpx.HTTPStatusError)
+        and exc.original_error.response.status_code == 400
+    )
+
+
 def default_client_factory(settings: Settings) -> GMapsClient:
     return GMapsClient(
         enrich=False,
@@ -173,16 +181,23 @@ class GoogleMaps:
         except TimeoutError:
             raise MapsError("busy", log_detail="slot wait timed out") from None
         try:
-            self._state.check_breaker()
-            client = await self._ensure_client()
-            self._state.take(1)
-            try:
-                return await call(client)
-            except MapsError:
-                raise
-            except Exception as exc:
-                await self._drop_client()
-                raise self._classify(exc) from None
+            for attempt in range(2):
+                self._state.check_breaker()
+                client = await self._ensure_client()
+                self._state.take(1)
+                try:
+                    return await call(client)
+                except MapsError:
+                    raise
+                except Exception as exc:
+                    await self._drop_client()
+                    if _is_bad_request(exc):
+                        self._settings.cookie_file.unlink(missing_ok=True)
+                        if attempt == 0 and self._state.remaining() >= WARMUP_REQUESTS + 1:
+                            log.info("HTTP 400 from Google; discarding saved cookies and retrying once")
+                            continue
+                    raise self._classify(exc) from None
+            raise AssertionError("unreachable")  # pragma: no cover
         finally:
             self._slot.release()
 
