@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 188" width="840" height="188" role="img" aria-labelledby="title desc">
+  <title id="title">Vienna Central Station to the Albertina</title>
+  <desc id="desc">Illustrative visit. Leave at 5 pm, walk 32 minutes, arrive at 5:32 pm. There are 28 minutes before the museum closes at 6 pm.</desc>
+  <rect width="840" height="188" rx="18" fill="#102638"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f5fafc">
+    <g font-size="23" font-weight="bold">
+      <text x="32" y="44">5:00 pm</text>
+      <text x="446" y="44" text-anchor="middle">5:32 pm</text>
+      <text x="808" y="44" text-anchor="end" fill="#ffcf80">6:00 pm</text>
+    </g>
+    <g font-size="18" fill="#ccdde6">
+      <text x="32" y="72">Vienna Central Station</text>
+      <text x="446" y="72" text-anchor="middle">Albertina</text>
+      <text x="808" y="72" text-anchor="end" fill="#ffcf80">Museum closes</text>
+    </g>
+    <path d="M40 105H446" stroke="#64dacb" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
+    <path d="M446 105H800" stroke="#ffcf80" stroke-width="6"/>
+    <g stroke="#102638" stroke-width="4">
+      <circle cx="40" cy="105" r="11" fill="#64dacb"/>
+      <circle cx="446" cy="105" r="11" fill="#f5fafc"/>
+      <rect x="794" y="89" width="12" height="32" rx="5" fill="#ffcf80"/>
+    </g>
+    <g font-size="21" font-weight="bold" text-anchor="middle">
+      <text x="243" y="154" fill="#64dacb">32 min walk</text>
+      <text x="623" y="154" fill="#ffcf80">28 min to visit</text>
+    </g>
+  </g>
+</svg>

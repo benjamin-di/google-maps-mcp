@@ -2,6 +2,19 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.7.4] - 2026-12-26
+
+### Changed
+
+- Start with a walking itinerary and a closing-time warning. Add setup examples for Claude Code, Codex, Claude Desktop, Cursor and VS Code, and move the detailed tool guide to the reference.
+- Publish the stdio setup for google-maps-keyless-mcp to the MCP Registry.
+- Update the locked dnspython dependency to 2.9.2.
+
+### Upgrade
+
+- Action required: none.
+- Rollback: compatible with 0.7.3. Rolling back the image restores the earlier dependency.
+
 ## [0.7.3] - 2026-12-26
 
 ### Changed
