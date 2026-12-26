@@ -50,6 +50,11 @@ the parameters that merely attribute the visit to Google (`rwg_token`, `utm_*`, 
 stays as Google gave it, since it can select the venue or the booking flow. A link says where
 to book, not that a table is free.
 
+**Want to check times?** Give a SevenRooms, TableCheck or ResDiary booking link to
+[Dine MCP](https://github.com/benjamin-di/dine-mcp-server) and ask “Is there a table for four
+next Friday between 7 and 9 pm?” Dine checks availability in the restaurant’s time zone.
+You complete the reservation on the provider’s site.
+
 **Turn-by-turn.** `includeSteps` adds Routes API `steps` per leg (`navigationInstruction`
 {`maneuver`, `instructions`} such as "Turn left onto Gertrude-Fröhlich-Sandner-Straße",
 distance, time, start point, plus `notices` like "Toll road") and the grouped `segments` Maps

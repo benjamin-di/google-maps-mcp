@@ -2,6 +2,17 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.7.3] - 2026-12-26
+
+### Changed
+
+- Link from restaurant reservation links to Dine MCP for checking available times on supported booking pages.
+
+### Upgrade
+
+- Action required: none.
+- Rollback: compatible with 0.7.2. No runtime changes.
+
 ## [0.7.2] - 2026-12-11
 
 ### Fixed
