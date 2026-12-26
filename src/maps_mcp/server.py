@@ -312,18 +312,33 @@ def create_server(service: MapsService | None = None, *, auth: Any = None) -> Fa
     async def maps_plan_route(
         origin: Stop,
         stops: Annotated[
-            list[Stop], Field(max_length=MAX_PLAN_STOPS, description=f"Places to visit (up to {MAX_PLAN_STOPS})")
+            list[Stop],
+            Field(
+                max_length=MAX_PLAN_STOPS,
+                description="Places to visit and check for opening hours, including the final visit",
+            ),
         ],
-        destination: Annotated[Stop | None, Field(description="Fixed end; omit to end at the last stop")] = None,
+        destination: Annotated[
+            Stop | None,
+            Field(description="Endpoint without a stay or hours check. Omit to end at the last entry in stops."),
+        ] = None,
         roundTrip: Annotated[bool, Field(description="Come back to the origin")] = False,
         travelMode: TravelMode = "DRIVE",
         departureTime: LocalTime = None,
         dwellMinutes: Annotated[
-            list[int] | None, Field(max_length=MAX_PLAN_STOPS, description="Minutes at each stop, in the order given")
+            list[int] | None,
+            Field(
+                max_length=MAX_PLAN_STOPS,
+                description="Minutes per entry in stops, in input order. Exclude origin and destination.",
+            ),
         ] = None,
-        optimizeOrder: Annotated[bool, Field(description="Find the fastest order of the stops")] = True,
+        optimizeOrder: Annotated[
+            bool, Field(description="Chooses the quickest order tested. Opening hours are checked afterward.")
+        ] = True,
     ) -> dict[str, Any]:
-        """Plan a multi-stop route: {travelMode, optimized, order (indices of stops in the
+        """Plan visits with opening-hours checks. For a single one-hour visit, use
+        stops=[venue], dwellMinutes=[60] and omit destination.
+        Returns {travelMode, optimized, order (indices of stops in the
         chosen order), ordersCompared, savedVsGivenOrder, description, distanceMeters,
         duration, durationWithDwell, departureTime, arrivalTime, timeZone, stops [{label,
         role, inputIndex, query, displayName, formattedAddress, placeId, location,
@@ -357,16 +372,31 @@ def create_server(service: MapsService | None = None, *, auth: Any = None) -> Fa
     )
     async def maps_show_route(
         origin: Stop,
-        destination: Annotated[Stop | None, Field(description="End; omit with stops to end at the last stop")] = None,
+        destination: Annotated[
+            Stop | None,
+            Field(
+                description="Endpoint without a stay or hours check. Omit to end at the last entry in intermediates."
+            ),
+        ] = None,
         intermediates: Annotated[
-            list[Stop] | None, Field(max_length=MAX_PLAN_STOPS, description="Stops in between")
+            list[Stop] | None,
+            Field(
+                max_length=MAX_PLAN_STOPS,
+                description="Places to visit and check for opening hours, including the final visit",
+            ),
         ] = None,
         travelMode: TravelMode = "DRIVE",
         departureTime: LocalTime = None,
         dwellMinutes: Annotated[
-            list[int] | None, Field(max_length=MAX_PLAN_STOPS, description="Minutes at each stop, in the order given")
+            list[int] | None,
+            Field(
+                max_length=MAX_PLAN_STOPS,
+                description="Minutes per entry in intermediates, in input order. Exclude origin and destination.",
+            ),
         ] = None,
-        optimizeOrder: Annotated[bool, Field(description="Reorder the stops for the fastest route")] = False,
+        optimizeOrder: Annotated[
+            bool, Field(description="Chooses the quickest order tested. Opening hours are checked afterward.")
+        ] = False,
         roundTrip: Annotated[bool, Field(description="Come back to the origin")] = False,
         title: Annotated[str | None, Field(max_length=80, description="Heading above the card")] = None,
         note: Annotated[str | None, Field(max_length=300, description="Your short note under the heading")] = None,
@@ -374,7 +404,8 @@ def create_server(service: MapsService | None = None, *, auth: Any = None) -> Fa
         """Show a route to the person as a card: interactive map with the route and lettered
         pins, total time and distance, the stops with arrival times and open/closed status,
         turn-by-turn steps per leg, and an "Open in Google Maps" button (claude.ai and ChatGPT
-        draw it). Same facts as maps_plan_route. Use it whenever you give directions or a route."""
+        draw it). Same facts as maps_plan_route. Use it whenever you give directions or a route.
+        For a one-hour visit use intermediates=[venue], dwellMinutes=[60] and omit destination."""
 
         async def run() -> tuple[dict[str, Any], dict[str, Any]]:
             return await svc.show_route(

@@ -4,8 +4,9 @@
 
 **Google Maps for AI assistants. No API key, billing setup or Google account required.**
 
-Compare driving times in traffic, find places and plan multi-stop trips. See the route
-on an interactive map and get a warning if a stop closes during your visit.
+Find places, compare driving times in traffic and plan multi-stop trips on an interactive map.
+Check [whether you'll have time for a full visit](#can-i-spend-an-hour-at-the-museum)
+before a stop closes.
 
 Unofficial, read-only [MCP](https://modelcontextprotocol.io) server for personal, low-volume use.
 Queries go to the signed-out Google Maps website. [Read the terms and limits](#terms-and-limits).
@@ -64,21 +65,27 @@ code --add-mcp '{"name":"maps","command":"uvx","args":["google-maps-keyless-mcp"
 </details>
 
 Restart your client if needed. If it can't find `uvx`, use its absolute path.
-The first launch downloads the package. To verify setup without contacting Google,
-ask your assistant to run `maps_status` with `check=false` and report the version.
+The first launch downloads the package. To check setup without contacting Google,
+ask for the version from `maps_status` with `check=false`.
 
-## Will I have enough time?
+**Try this in your assistant**
 
-> **You** · Leaving Vienna Central Station at 5 pm, can I walk to the Albertina and spend
-> an hour there? Check whether it closes during my visit.
->
-> **Assistant** · The walk takes about 32 minutes. If the museum closes at 6 pm,
-> you'll have **28 minutes** inside. Leave before 4:28 pm to allow an hour plus time for entry.
+> Can I spend an hour at the Albertina tomorrow if I walk from Vienna Central Station?
+> Compare leaving at 5 pm and 4:20 pm. Show the route and check the museum's hours.
 
-![Route card showing a 32-minute walk, a 5:32 pm arrival and a warning that the museum closes at 6 pm during a planned one-hour stop](https://raw.githubusercontent.com/benjamin-di/google-maps-mcp/main/docs/route-card.png)
+The answer depends on the day. If hours are missing, ask your assistant to flag the uncertainty.
 
-*Example from the route-card renderer with a fictional map, stops and times.
-Check the venue's own hours and last admission before you go.*
+## Can I spend an hour at the museum?
+
+In this fictional example, City Museum closes at 6 pm. It's a 32-minute walk from Central Station.
+
+- **Leave at 5 pm.** You arrive at 5:32 pm with just **28 minutes** before closing.
+- **Try 4:20 pm.** You arrive at 4:52 pm and finish your hour at 5:52 pm with **8 minutes to spare**.
+
+![Two walks from Central Station to City Museum. Leaving at 17:00 cuts the visit short. Leaving at 16:20 allows a full hour before closing.](https://raw.githubusercontent.com/benjamin-di/google-maps-mcp/main/docs/visit-comparison.png)
+
+*Two route-card timelines shown together on an illustrative map. Check the venue's
+own hours and last admission before you go.*
 
 Clients with [MCP Apps support](https://modelcontextprotocol.io/extensions/client-matrix)
 can show interactive routes and place cards. Text clients receive the times, directions
@@ -123,7 +130,7 @@ Keep it private. A named volume preserves request budgets across restarts.
 export MCP_BEARER_TOKEN="$(openssl rand -hex 32)"
 docker run -d --name maps-mcp -p 127.0.0.1:8000:8000 \
   -e MCP_BEARER_TOKEN --read-only -v maps-state:/state \
-  ghcr.io/benjamin-di/google-maps-mcp:0.7.5
+  ghcr.io/benjamin-di/google-maps-mcp:0.7.6
 ```
 
 Use Streamable HTTP at `http://127.0.0.1:8000/mcp` with the header

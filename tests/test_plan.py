@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 
 import pytest
 from conftest import load
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
-from maps_mcp import planner
+from maps_mcp import planner, server
 from maps_mcp.errors import MapsError
 from maps_mcp.vendor.gmaps.rpc.directions import Directions, DirectionsWaypoint, Route, RouteLeg
 from maps_mcp.vendor.gmaps.rpc.parser import ParsedPlace, _parse_opening_hours
@@ -150,6 +153,91 @@ async def test_arrival_times_dwell_and_opening_hours(service, fake, monkeypatch)
     morning = await _plan(service, ["near"], departure_time="2026-10-27T09:00")
     assert morning["stops"][1]["openingStatus"]["state"] == "open"
     assert morning["stops"][1]["openingStatus"]["text"] == "Open until 20:00"
+
+
+async def test_visit_guidance_in_tool_schemas(service):
+    async with Client(server.create_server(service)) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    for name, visits in (("maps_plan_route", "stops"), ("maps_show_route", "intermediates")):
+        tool = tools[name]
+        assert f"{visits}=[venue]" in tool.description and "dwellMinutes=[60]" in tool.description
+        fields = tool.input_schema["properties"]
+        assert fields["optimizeOrder"]["default"] is (name == "maps_plan_route")
+        assert visits in fields["destination"]["description"]
+        assert "without a stay or hours check" in fields["destination"]["description"]
+        assert visits in fields["dwellMinutes"]["description"]
+        assert "hours" in fields[visits]["description"]
+
+
+@pytest.mark.parametrize(("tool", "visits"), [("maps_plan_route", "stops"), ("maps_show_route", "intermediates")])
+async def test_last_visit_through_mcp(service, fake, monkeypatch, tool, visits):
+    # The README example. A 32-minute walk and an hour at the museum, which closes at 18:00.
+    fake.points["Central Station"] = HOME
+    fake.points["City Museum"] = (48.20, 16.332)
+
+    async def route(*args, **kwargs):
+        result = await fake.route(*args, **kwargs)
+        result.waypoints[-1].place_id = "ChIJmuseum"
+        result.routes[0].distance_meters = result.routes[0].legs[0].distance_meters = 2600
+        return result
+
+    async def place(place_id):
+        return ParsedPlace(
+            name="City Museum",
+            timezone="Europe/Vienna",
+            opening_hours=[
+                {"date": "2026-10-27", "text": ["10 AM–6 PM"], "periods": [{"open": "10:00", "close": "18:00"}]}
+            ],
+        )
+
+    monkeypatch.setattr(service.google, "route", route)
+    monkeypatch.setattr(service.google, "place", place)
+    async with Client(server.create_server(service)) as client:
+
+        async def visit(at):
+            result = await client.call_tool(
+                tool,
+                {
+                    "origin": "Central Station",
+                    visits: ["City Museum"],
+                    "dwellMinutes": [60],
+                    "travelMode": "WALK",
+                    "departureTime": f"2026-10-27T{at}",
+                },
+            )
+            plan = result.structured_content
+            if tool == "maps_show_route":
+                assert plan["kind"] == "route" and server.VIEW_META in result.meta
+            assert plan["durationWithDwell"] == "5520s"
+            assert plan["stops"][-1]["role"] == "stop" and plan["stops"][-1]["dwellMinutes"] == 60
+            return plan
+
+        late = await visit("17:00")
+        assert late["arrivalTime"] == "2026-10-27T17:32:00+01:00"
+        assert late["stops"][-1]["departureTime"] == "2026-10-27T18:32:00+01:00"
+        assert late["stops"][-1]["openingStatus"]["state"] == "closes_during_visit"
+        assert late["warnings"] == ["B City Museum: Closes 18:00"]
+        early = await visit("16:20")
+        assert early["arrivalTime"] == "2026-10-27T16:52:00+01:00"
+        assert early["stops"][-1]["departureTime"] == "2026-10-27T17:52:00+01:00"
+        assert early["stops"][-1]["openingStatus"]["state"] == "open"
+        assert early["stops"][-1]["openingStatus"]["text"] == "Open until 18:00"
+        assert early["warnings"] == []
+
+        # The same place as a fixed endpoint has no stay and no opening-hours check.
+        endpoint = {
+            "origin": "Central Station",
+            visits: [],
+            "destination": "City Museum",
+            "travelMode": "WALK",
+            "departureTime": "2026-10-27T17:00",
+        }
+        direct = (await client.call_tool(tool, endpoint)).structured_content
+        assert direct["stops"][-1]["role"] == "destination"
+        assert direct["stops"][-1]["openingStatus"] is None and direct["warnings"] == []
+        with pytest.raises(ToolError) as err:
+            await client.call_tool(tool, {**endpoint, "dwellMinutes": [60]})
+        assert json.loads(str(err.value))["error"]["code"] == "invalid_argument"
 
 
 @pytest.mark.parametrize(

@@ -56,8 +56,11 @@ directions, and keeps the quickest of those routes (`savedVsGivenOrder` says wha
 `closes_during_visit`, `closed` or `unknown`.
 
 The planner chooses an order by travel time before checking hours. It does not reroute
-around closures. Only stops receive a visit check, so include the last venue in the stops
-if you plan to spend time there. A fixed destination is an endpoint.
+around closures. Only stops receive a visit check. For a one-hour museum visit, pass
+`stops=["City Museum"]` to `maps_plan_route` or `intermediates=["City Museum"]` to
+`maps_show_route`. In both cases set `dwellMinutes=[60]` and omit `destination` if
+the trip ends at the museum. Use `destination` for a separate endpoint such as a station.
+A missing or unknown `openingStatus` means the visit could not be verified.
 
 **Cards.** `maps_show_route` and `maps_show_places` return their facts to the model, and MCP
 Apps hosts draw them with `ui://maps/view.html` (`src/maps_mcp/view.html`): a map built from
@@ -74,7 +77,7 @@ every text as text and opens links through the host.
 # from a checkout
 claude mcp add maps -- uv --directory /path/to/google-maps-mcp run maps-mcp --transport stdio
 # or with Docker
-claude mcp add maps -- docker run -i --rm --tmpfs /state:uid=1000 ghcr.io/benjamin-di/google-maps-mcp:0.7.5 --transport stdio
+claude mcp add maps -- docker run -i --rm --tmpfs /state:uid=1000 ghcr.io/benjamin-di/google-maps-mcp:0.7.6 --transport stdio
 ```
 
 Outside Docker, state goes to `$XDG_STATE_HOME/google-maps-mcp` (else

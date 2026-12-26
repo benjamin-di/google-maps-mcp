@@ -1,6 +1,6 @@
 [project]
 name = "google-maps-keyless-mcp"
-version = "0.7.5"
+version = "0.7.6"
 description = "Google Maps MCP server for travel times, place search and multi-stop routes with closing-time warnings. No API key required."
 keywords = ["google-maps", "mcp", "mcp-server", "route-planning", "places"]
 readme = "README.md"

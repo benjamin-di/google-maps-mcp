@@ -2,6 +2,18 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.7.6] - 2026-12-26
+
+### Changed
+
+- Show how leaving earlier can turn a shortened museum visit into a full hour, with a prompt to try in your assistant.
+- Explain how to include the final venue for opening-hours checks in both route tools. Route calculations and defaults are unchanged.
+
+### Upgrade
+
+- Action required: none.
+- Rollback: compatible with 0.7.5. No state or configuration changes.
+
 ## [0.7.5] - 2026-12-26
 
 ### Changed
