@@ -2,6 +2,17 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.7.7] - 2026-12-26
+
+### Fixed
+
+- Spend less time comparing stop orders when planning a multi-stop route. (ae6e8b8a3f)
+
+### Upgrade
+
+- Action required: none.
+- Rollback: compatible with 0.7.6.
+
 ## [0.7.6] - 2026-12-26
 
 ### Changed

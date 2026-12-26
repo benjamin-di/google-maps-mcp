@@ -9,6 +9,7 @@ milliseconds; the real routes cost one request each.
 
 from __future__ import annotations
 
+import heapq
 import itertools
 import math
 
@@ -44,14 +45,26 @@ def candidate_orders(
     if n <= 1:
         return [given]
 
-    def length(order: tuple[int, ...]) -> float:
-        points = [origin, *(stops[i] for i in order)]
-        if end is not None:
-            points.append(end)
-        return path_length(points)
+    # Row n starts at the origin. Index by stop, even when coordinates coincide.
+    distances = [
+        [haversine_m(a, b) if i != j else 0.0 for j, b in enumerate(stops)] for i, a in enumerate([*stops, origin])
+    ]
+    finish = [haversine_m(stop, end) for stop in stops] if end is not None else None
 
-    ranked = sorted(itertools.permutations(range(n)), key=length)
-    chosen = ranked[:keep]
+    def length(order: tuple[int, ...]) -> float:
+        # Match path_length's sum and traversal order, including near ties.
+        legs = []
+        previous = n
+        for current in order:
+            legs.append(distances[previous][current])
+            previous = current
+        if finish is not None:
+            legs.append(finish[previous])
+        return sum(legs)
+
+    if keep < 0:  # Preserve the original sorted(...)[:keep] slice semantics.
+        keep = max(0, math.factorial(n) + keep)
+    chosen = heapq.nsmallest(keep, itertools.permutations(given), key=length)
     if given not in chosen:
         chosen.append(given)
     return chosen

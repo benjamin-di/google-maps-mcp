@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import datetime as dt
+import itertools
 import json
+import random
 
 import pytest
 from conftest import load
@@ -33,6 +35,46 @@ def test_fixed_end_and_round_trip_change_the_best_order():
     assert planner.candidate_orders(HOME, stops, EAST["near"], keep=1)[0] == (1, 0)  # end near: far first
     rt = planner.candidate_orders(HOME, stops, HOME, keep=2)
     assert set(rt[:2]) == {(0, 1), (1, 0)}  # a loop is the same length either way
+
+
+def _rank_all(stops, end):
+    tail = [] if end is None else [end]
+
+    def length(order):
+        return planner.path_length([HOME, *(stops[i] for i in order), *tail])
+
+    return sorted(itertools.permutations(range(len(stops))), key=length)
+
+
+def test_candidate_orders_match_stable_full_sort():
+    rng = random.Random(731)
+    for n in range(2, 7):
+        points = [(rng.uniform(-80, 80), rng.uniform(-180, 180)) for _ in range(n)]
+        for stops in (points, [points[0], *points[:-1]], [HOME] * n):
+            given = tuple(range(n))
+            for end in (None, HOME, EAST["far"]):
+                ranked = _rank_all(stops, end)
+                for keep in (-1, 0, 1, 4, len(ranked) + 1):
+                    expected = ranked[:keep]
+                    if given not in expected:
+                        expected.append(given)
+                    assert planner.candidate_orders(HOME, stops, end, keep=keep) == expected
+
+
+def test_candidate_orders_reuse_distances(monkeypatch):
+    stops = [(i % 3 * 0.01, i % 5 * 0.01) for i in range(1, 9)]
+    distance = planner.haversine_m
+    calls = 0
+
+    def counted(a, b):
+        nonlocal calls
+        calls += 1
+        return distance(a, b)
+
+    monkeypatch.setattr(planner, "haversine_m", counted)
+    orders = planner.candidate_orders((0, 0), stops, (0, 0))
+    assert len(orders) == 5
+    assert calls <= 8 + 8 * 7 + 8  # first legs, directed stop pairs, final legs
 
 
 class FakeRoutes:
