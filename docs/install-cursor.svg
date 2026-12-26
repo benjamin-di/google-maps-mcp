@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="36" viewBox="0 0 148 36" role="img" aria-label="Install in Cursor">
+  <rect width="148" height="36" rx="7" fill="#27303e"/>
+  <path d="M18 10v11m-5-5 5 5 5-5m-12 6v4h14v-4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text textLength="106" lengthAdjust="spacingAndGlyphs" x="34" y="23" font-size="14" font-weight="bold" font-family="Arial, sans-serif" fill="white">Install in Cursor</text>
+</svg>

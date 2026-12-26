@@ -2,27 +2,24 @@
 
 <!-- mcp-name: io.github.benjamin-di/google-maps-mcp -->
 
-**Ask your assistant how long it takes to get there and whether you'll have time to stay.**
-Find places, compare routes and check opening hours. Runs locally with **no Google API key,
-billing setup or Google account**.
+**Google Maps for AI assistants. No API key, billing setup or Google account required.**
 
-> **You** · If I leave Vienna Central Station at 5 pm and walk to the Albertina, can I spend an hour there?
->
-> **Assistant** · You'd arrive around 5:32 pm. The museum closes at 6 pm, leaving you **28 minutes**.
-> Leave before 4:28 pm to allow a full hour plus time for entry.
-
-![Illustrative timeline showing a 32-minute walk and 28 minutes at the museum before closing](https://raw.githubusercontent.com/benjamin-di/google-maps-mcp/main/docs/visit.svg)
-
-*Illustrative times. Check the venue's own hours and last admission before you go.*
+Compare driving times in traffic, find places and plan multi-stop trips. See the route
+on an interactive map and get a warning if a stop closes during your visit.
 
 Unofficial, read-only [MCP](https://modelcontextprotocol.io) server for personal, low-volume use.
-It sends queries to the signed-out Google Maps website. [Read the terms and limits](#terms-and-limits).
+Queries go to the signed-out Google Maps website. [Read the terms and limits](#terms-and-limits).
 
 ## Quick start
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for the `uvx` command.
-The [PyPI package](https://pypi.org/project/google-maps-keyless-mcp/) requires Python 3.12 or later.
-Choose one setup. Your client starts the server.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for `uvx`.
+Choose one client below. Your client starts [google-maps-keyless-mcp](https://pypi.org/project/google-maps-keyless-mcp/)
+locally with Python 3.12 or later.
+
+[![Install in VS Code](https://raw.githubusercontent.com/benjamin-di/google-maps-mcp/main/docs/install-vscode.svg)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522maps%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522google-maps-keyless-mcp%2522%252C%2522--transport%2522%252C%2522stdio%2522%255D%257D) [![Install in Cursor](https://raw.githubusercontent.com/benjamin-di/google-maps-mcp/main/docs/install-cursor.svg)](https://cursor.com/install-mcp?name=maps&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJnb29nbGUtbWFwcy1rZXlsZXNzLW1jcCIsIi0tdHJhbnNwb3J0Iiwic3RkaW8iXX0%3D)
+
+Review the command in your editor before accepting. Both configurations run
+`uvx google-maps-keyless-mcp --transport stdio` when the server starts.
 
 **Claude Code**
 
@@ -36,7 +33,8 @@ claude mcp add maps -- uvx google-maps-keyless-mcp --transport stdio
 codex mcp add maps -- uvx google-maps-keyless-mcp --transport stdio
 ```
 
-**Claude Desktop or Cursor**
+<details>
+<summary><strong>Claude Desktop or manual Cursor setup</strong></summary>
 
 Merge the `maps` entry into `mcpServers` in `claude_desktop_config.json` (Claude Desktop)
 or `.cursor/mcp.json` (Cursor). Keep your other servers.
@@ -52,25 +50,39 @@ or `.cursor/mcp.json` (Cursor). Keep your other servers.
 }
 ```
 
-**VS Code with GitHub Copilot** (POSIX shell with the `code` command)
+</details>
+
+<details>
+<summary><strong>VS Code command line</strong></summary>
+
+Run this in a POSIX shell with the `code` command installed.
 
 ```sh
 code --add-mcp '{"name":"maps","command":"uvx","args":["google-maps-keyless-mcp","--transport","stdio"]}'
 ```
 
+</details>
+
 Restart your client if needed. If it can't find `uvx`, use its absolute path.
-The first launch downloads the package. Ask your assistant to check the connection without contacting Google.
+The first launch downloads the package. To verify setup without contacting Google,
+ask your assistant to run `maps_status` with `check=false` and report the version.
 
-> Run `maps_status` with `check=false`. Show the server version and remaining request budget.
+## Will I have enough time?
 
-Then try a walk with a closing-time check.
+> **You** · Leaving Vienna Central Station at 5 pm, can I walk to the Albertina and spend
+> an hour there? Check whether it closes during my visit.
+>
+> **Assistant** · The walk takes about 32 minutes. If the museum closes at 6 pm,
+> you'll have **28 minutes** inside. Leave before 4:28 pm to allow an hour plus time for entry.
 
-> Walk from Vienna Central Station to the Albertina today at 5 pm. Treat the museum as a
-> 60-minute stop. When would I arrive? Flag any closing time during my visit.
+![Route card showing a 32-minute walk, a 5:32 pm arrival and a warning that the museum closes at 6 pm during a planned one-hour stop](https://raw.githubusercontent.com/benjamin-di/google-maps-mcp/main/docs/route-card.png)
 
-Clients that support [MCP Apps](https://modelcontextprotocol.io/extensions/client-matrix)
-can display interactive maps, route timelines and place cards. Text clients get the route,
-times and warnings too. Hosted clients need a reachable server and compatible authentication.
+*Example from the route-card renderer with a fictional map, stops and times.
+Check the venue's own hours and last admission before you go.*
+
+Clients with [MCP Apps support](https://modelcontextprotocol.io/extensions/client-matrix)
+can show interactive routes and place cards. Text clients receive the times, directions
+and warnings. Hosted assistants require a reachable server and compatible authentication.
 See [Docker and HTTP](#docker-and-http).
 
 ## Try these prompts
@@ -111,7 +123,7 @@ Keep it private. A named volume preserves request budgets across restarts.
 export MCP_BEARER_TOKEN="$(openssl rand -hex 32)"
 docker run -d --name maps-mcp -p 127.0.0.1:8000:8000 \
   -e MCP_BEARER_TOKEN --read-only -v maps-state:/state \
-  ghcr.io/benjamin-di/google-maps-mcp:0.7.4
+  ghcr.io/benjamin-di/google-maps-mcp:0.7.5
 ```
 
 Use Streamable HTTP at `http://127.0.0.1:8000/mcp` with the header
@@ -133,6 +145,9 @@ an authentication setup your client supports. A hosted assistant cannot reach yo
   Verify ambiguous place names, holiday hours and time-sensitive plans independently.
 
 ## Reference and development
+
+[Browse the server on Glama](https://glama.ai/mcp/servers/benjamin-di/google-maps-mcp) ·
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.benjamin-di%2Fgoogle-maps-mcp/versions/latest)
 
 [Python library](https://github.com/benjamin-di/google-maps-mcp/blob/main/docs/reference.md#use-as-a-library) ·
 [Configuration](https://github.com/benjamin-di/google-maps-mcp/blob/main/docs/reference.md#configuration) ·

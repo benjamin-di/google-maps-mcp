@@ -3,7 +3,7 @@
   "name": "io.github.benjamin-di/google-maps-mcp",
   "title": "Google Maps MCP",
   "description": "Google Maps routes, places and closing-time warnings. Unofficial, read-only. No API key.",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "repository": {
     "url": "https://github.com/benjamin-di/google-maps-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "google-maps-keyless-mcp",
-      "version": "0.7.4",
+      "version": "0.7.5",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

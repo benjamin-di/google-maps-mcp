@@ -2,6 +2,18 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.7.5] - 2026-12-26
+
+### Changed
+
+- Add VS Code and Cursor install buttons alongside manual setup and local CLI commands.
+- Show a route card with a fictional map and a closing-time warning. Link to the MCP Registry and Glama.
+
+### Upgrade
+
+- Action required: none.
+- Rollback: compatible with 0.7.4. No server or configuration changes.
+
 ## [0.7.4] - 2026-12-26
 
 ### Changed

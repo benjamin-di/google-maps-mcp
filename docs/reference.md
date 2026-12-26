@@ -74,7 +74,7 @@ every text as text and opens links through the host.
 # from a checkout
 claude mcp add maps -- uv --directory /path/to/google-maps-mcp run maps-mcp --transport stdio
 # or with Docker
-claude mcp add maps -- docker run -i --rm --tmpfs /state:uid=1000 ghcr.io/benjamin-di/google-maps-mcp:0.7.4 --transport stdio
+claude mcp add maps -- docker run -i --rm --tmpfs /state:uid=1000 ghcr.io/benjamin-di/google-maps-mcp:0.7.5 --transport stdio
 ```
 
 Outside Docker, state goes to `$XDG_STATE_HOME/google-maps-mcp` (else
